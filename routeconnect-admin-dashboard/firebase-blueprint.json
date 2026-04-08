@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a user in the system (Admin or Driver).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "driver"] },
+        "phone": { "type": "string" },
+        "assigned_bus": { "type": "string" },
+        "assigned_route": { "type": "string" },
+        "image_url": { "type": "string" },
+        "password_changed": { "type": "boolean" }
+      },
+      "required": ["name", "email", "role"]
+    },
+    "Bus": {
+      "title": "Bus",
+      "description": "Represents a bus in the fleet.",
+      "type": "object",
+      "properties": {
+        "bus_number": { "type": "string" },
+        "capacity": { "type": "number" },
+        "route_id": { "type": "string" },
+        "driver_id": { "type": "string" },
+        "image_url": { "type": "string" }
+      },
+      "required": ["bus_number", "capacity"]
+    },
+    "Route": {
+      "title": "Route",
+      "description": "Represents a transportation route.",
+      "type": "object",
+      "properties": {
+        "route_name": { "type": "string" },
+        "start_point": { "type": "string" },
+        "end_point": { "type": "string" },
+        "stops": { "type": "array", "items": { "type": "object" } },
+        "coordinates": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["route_name"]
+    },
+    "Schedule": {
+      "title": "Schedule",
+      "description": "Represents a bus schedule.",
+      "type": "object",
+      "properties": {
+        "bus_id": { "type": "string" },
+        "driver_id": { "type": "string" },
+        "route_id": { "type": "string" },
+        "start_time": { "type": "string" },
+        "end_time": { "type": "string" }
+      },
+      "required": ["bus_id", "driver_id", "route_id"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/buses/{busId}": { "schema": "Bus", "description": "Bus details" },
+    "/routes/{routeId}": { "schema": "Route", "description": "Route definitions" },
+    "/schedules/{scheduleId}": { "schema": "Schedule", "description": "Bus schedules" }
+  }
+}

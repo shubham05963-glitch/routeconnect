@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Document ID: userId
+    // Fields: name, email, role, phone, assigned_bus, assigned_route, image_url, password_changed
+    //
+    // Collection: buses
+    // Document ID: busId
+    // Fields: bus_number, capacity, route_id, driver_id, image_url
+    //
+    // Collection: routes
+    // Document ID: routeId
+    // Fields: route_name, start_point, end_point, stops, coordinates
+    //
+    // Collection: schedules
+    // Document ID: scheduleId
+    // Fields: bus_id, driver_id, route_id, start_time, end_time
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email == "shubhamsingh87985@gmail.com";
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'email', 'role']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && data.role in ['admin', 'driver'];
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && (isAdmin() || (request.auth.uid == userId && request.resource.data.role == 'driver'));
+      allow update: if isAuthenticated() && (isAdmin() || (request.auth.uid == userId && request.resource.data.role == resource.data.role));
+      allow delete: if isAdmin();
+    }
+
+    match /buses/{busId} {
+      allow read: if true; // Passengers can see buses
+      allow write: if isAdmin();
+    }
+
+    match /routes/{routeId} {
+      allow read: if true; // Passengers can see routes
+      allow write: if isAdmin();
+    }
+
+    match /schedules/{scheduleId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "RouteConnect Admin Dashboard",
+  "description": "A comprehensive admin panel for managing drivers, buses, routes, and live tracking for the RouteConnect transportation platform.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
